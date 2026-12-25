@@ -658,7 +658,7 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                 bool selected = index == position;
                 item = MenuItemArray_get(model->items, index);
                 if(selected) {
-                    canvas_draw_rbox(canvas, x, y, 40, 22, 3);
+                    elements_slightly_rounded_box(canvas, x, y, 40, 22);
                     canvas_set_color(canvas, ColorWhite);
                 } else {
                     canvas_draw_rframe(canvas, x, y, 40, 22, 3);
