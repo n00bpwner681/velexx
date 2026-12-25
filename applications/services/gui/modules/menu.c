@@ -612,14 +612,7 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                     menu_centered_icon_scaled(canvas, item, 45, 5, 38, 38, 125, 125);
                     menu_get_name(item, name, false);
                     elements_scrollable_text_line_centered(
-                        canvas,
-                        64,
-                        55,
-                        120,
-                        name,
-                        menu_scroll_counter(model, true),
-                        false,
-                        true);
+                        canvas, 64, 55, 120, name, menu_scroll_counter(model, true), false, true);
                 } else {
                     size_t x = i < 0 ? 13 : 99;
                     elements_slightly_rounded_frame(canvas, x, 13, 16, 24);
