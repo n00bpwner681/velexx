@@ -976,6 +976,7 @@ static void menu_process_down(Menu* menu) {
             switch(momentum_settings.menu_style) {
             case MenuStyleList:
             case MenuStyleMNTM:
+            case MenuStyleTerminal:
                 if(position < count - 1) {
                     position++;
                 } else {
