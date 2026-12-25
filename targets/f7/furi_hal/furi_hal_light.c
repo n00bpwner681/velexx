@@ -29,11 +29,31 @@ void furi_hal_light_init(void) {
     lp5562_enable(&furi_hal_i2c_handle_power);
     lp5562_configure(&furi_hal_i2c_handle_power);
 
+    // Keep the status LED channels under direct I2C/PWM control by default.
+    // The notification blink engine can temporarily take ownership, but normal
+    // RGB writes must not inherit an engine source from a previous animation.
+    lp5562_set_channel_src(
+        &furi_hal_i2c_handle_power,
+        LP5562ChannelRed | LP5562ChannelGreen | LP5562ChannelBlue,
+        LP5562Direct);
+
     furi_hal_i2c_release(&furi_hal_i2c_handle_power);
 }
 
 void furi_hal_light_set(Light light, uint8_t value) {
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+
+    // Route every channel being written back to direct control. A previous
+    // hardware blink can leave a channel assigned to LP5562 Engine 2, in which
+    // case updating its PWM register alone has no visible effect.
+    LP5562Channel direct_channels = 0;
+    if(light & LightRed) direct_channels |= LP5562ChannelRed;
+    if(light & LightGreen) direct_channels |= LP5562ChannelGreen;
+    if(light & LightBlue) direct_channels |= LP5562ChannelBlue;
+    if(direct_channels) {
+        lp5562_set_channel_src(&furi_hal_i2c_handle_power, direct_channels, LP5562Direct);
+    }
+
     if(light & LightRed) {
         lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelRed, value);
     }
