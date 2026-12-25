@@ -654,42 +654,46 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
             break;
         }
         case MenuStyleRetroblox: {
-            canvas_set_font(canvas, FontPrimary);
+            canvas_set_font(canvas, FontSecondary);
             canvas_draw_box(canvas, 0, 0, 128, 10);
             canvas_set_color(canvas, ColorWhite);
             canvas_draw_str(canvas, 4, 8, "RETROBLOX");
             canvas_draw_str_aligned(canvas, 124, 8, AlignRight, AlignBottom, "HOME");
             canvas_set_color(canvas, ColorBlack);
             canvas_draw_line(canvas, 0, 11, 127, 11);
-            size_t page_start = (position / 6) * 6;
-            for(size_t i = 0; i < 6; i++) {
+
+            size_t page_start = (position / 4) * 4;
+            for(size_t i = 0; i < 4; i++) {
                 size_t index = page_start + i;
                 if(index >= items_count) continue;
-                size_t x = (i % 3) * 42 + 1;
-                size_t y = 13 + (i / 3) * 24;
+
+                size_t x = (i % 2) * 64 + 1;
+                size_t y = 13 + (i / 2) * 23;
                 bool selected = index == position;
                 item = MenuItemArray_get(model->items, index);
+
                 if(selected) {
-                    elements_slightly_rounded_box(canvas, x, y, 40, 22);
+                    elements_slightly_rounded_box(canvas, x, y, 62, 20);
                     canvas_set_color(canvas, ColorWhite);
                 } else {
-                    canvas_draw_rframe(canvas, x, y, 40, 22, 3);
+                    elements_slightly_rounded_frame(canvas, x, y, 62, 20);
                 }
-                menu_centered_icon(canvas, item, x + 12, y, 16, 15);
+
+                menu_centered_icon(canvas, item, x + 2, y + 2, 16, 16);
                 menu_get_name(item, name, true);
-                elements_scrollable_text_line_centered(
+                elements_scrollable_text_line(
                     canvas,
-                    x + 20,
-                    y + 20,
-                    38,
+                    x + 19,
+                    y + 13,
+                    41,
                     name,
                     menu_scroll_counter(model, selected),
-                    false,
-                    true);
+                    false);
                 if(selected) canvas_set_color(canvas, ColorBlack);
             }
-            canvas_draw_str(canvas, 3, 62, "GAMES");
-            canvas_draw_str_aligned(canvas, 125, 62, AlignRight, AlignBottom, "SELECT");
+
+            canvas_draw_str(canvas, 3, 62, "APPS");
+            canvas_draw_str_aligned(canvas, 125, 62, AlignRight, AlignBottom, "OK OPEN");
             break;
         }
         default:
@@ -971,8 +975,10 @@ static void menu_process_up(Menu* menu) {
                 break;
 
             case MenuStyleGrid:
-            case MenuStyleRetroblox:
                 if(count) position = (position + count - (3 % count)) % count;
+                break;
+            case MenuStyleRetroblox:
+                if(count) position = (position + count - (2 % count)) % count;
                 break;
             default:
                 break;
@@ -1018,8 +1024,10 @@ static void menu_process_down(Menu* menu) {
                 break;
 
             case MenuStyleGrid:
-            case MenuStyleRetroblox:
                 if(count) position = (position + 3) % count;
+                break;
+            case MenuStyleRetroblox:
+                if(count) position = (position + 2) % count;
                 break;
             default:
                 break;
