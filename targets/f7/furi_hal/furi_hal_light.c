@@ -11,6 +11,78 @@
 #define LED_CURRENT_BLUE  (50u)
 #define LED_CURRENT_WHITE (150u)
 
+static bool rainbow_running = false;
+static uint8_t rgb_values[3] = {0, 0, 0};
+
+/*
+ * LP5562 instruction helpers. The ramp timings use the same encoding as
+ * lp5562_execute_ramp(); delays use the driver's 32x prescaler.
+ */
+static uint16_t rainbow_delay(uint8_t milliseconds) {
+    uint16_t ticks = ((uint16_t)milliseconds * 2U + 31U) / 32U;
+    if(ticks == 0) ticks = 1;
+    if(ticks > 0x3F) ticks = 0x3F;
+    return (uint16_t)(0x4000U | (ticks << 8));
+}
+
+static void furi_hal_light_rainbow_stop_locked(void) {
+    if(!rainbow_running) return;
+
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine1);
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine2);
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine3);
+    lp5562_set_channel_src(
+        &furi_hal_i2c_handle_power,
+        LP5562ChannelRed | LP5562ChannelGreen | LP5562ChannelBlue,
+        LP5562Direct);
+    rainbow_running = false;
+}
+
+static void furi_hal_light_rainbow_start_locked(void) {
+    if(rainbow_running) return;
+
+    /*
+     * Each LP5562 engine controls one RGB channel. The three triangle waves
+     * have equal cycle lengths and staggered phase delays, producing a
+     * continuously changing rainbow without MCU-side polling.
+     */
+    const uint16_t ramp_step = 7U; /* approximately one second for 0..255 */
+    uint16_t red_program[16] = {0};
+    uint16_t green_program[16] = {0};
+    uint16_t blue_program[16] = {0};
+
+    /* SET PWM 0, phase delay, RAMP UP, RAMP DOWN, matching delay, GOTO 0. */
+    red_program[0] = 0x4000U;
+    red_program[1] = rainbow_delay(0);
+    red_program[2] = (uint16_t)((ramp_step << 8) | 0x7FU);
+    red_program[3] = (uint16_t)((ramp_step << 8) | 0xFFU);
+    red_program[4] = rainbow_delay(667);
+    red_program[5] = 0x0000U;
+
+    green_program[0] = 0x4000U;
+    green_program[1] = rainbow_delay(333);
+    green_program[2] = (uint16_t)((ramp_step << 8) | 0x7FU);
+    green_program[3] = (uint16_t)((ramp_step << 8) | 0xFFU);
+    green_program[4] = rainbow_delay(334);
+    green_program[5] = 0x0000U;
+
+    blue_program[0] = 0x4000U;
+    blue_program[1] = rainbow_delay(667);
+    blue_program[2] = (uint16_t)((ramp_step << 8) | 0x7FU);
+    blue_program[3] = (uint16_t)((ramp_step << 8) | 0xFFU);
+    blue_program[4] = rainbow_delay(0);
+    blue_program[5] = 0x0000U;
+
+    lp5562_execute_program(
+        &furi_hal_i2c_handle_power, LP5562Engine3, LP5562ChannelRed, red_program);
+    lp5562_execute_program(
+        &furi_hal_i2c_handle_power, LP5562Engine2, LP5562ChannelGreen, green_program);
+    lp5562_execute_program(
+        &furi_hal_i2c_handle_power, LP5562Engine1, LP5562ChannelBlue, blue_program);
+
+    rainbow_running = true;
+}
+
 void furi_hal_light_init(void) {
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
 
@@ -29,40 +101,44 @@ void furi_hal_light_init(void) {
     lp5562_enable(&furi_hal_i2c_handle_power);
     lp5562_configure(&furi_hal_i2c_handle_power);
 
-    // Keep the status LED channels under direct I2C/PWM control by default.
-    // The notification blink engine can temporarily take ownership, but normal
-    // RGB writes must not inherit an engine source from a previous animation.
     lp5562_set_channel_src(
         &furi_hal_i2c_handle_power,
         LP5562ChannelRed | LP5562ChannelGreen | LP5562ChannelBlue,
         LP5562Direct);
 
+    furi_hal_light_rainbow_start_locked();
     furi_hal_i2c_release(&furi_hal_i2c_handle_power);
 }
 
 void furi_hal_light_set(Light light, uint8_t value) {
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
 
-    // Route every channel being written back to direct control. A previous
-    // hardware blink can leave a channel assigned to LP5562 Engine 2, in which
-    // case updating its PWM register alone has no visible effect.
-    LP5562Channel direct_channels = 0;
-    if(light & LightRed) direct_channels |= LP5562ChannelRed;
-    if(light & LightGreen) direct_channels |= LP5562ChannelGreen;
-    if(light & LightBlue) direct_channels |= LP5562ChannelBlue;
-    if(direct_channels) {
-        lp5562_set_channel_src(&furi_hal_i2c_handle_power, direct_channels, LP5562Direct);
+    if(light & (LightRed | LightGreen | LightBlue)) {
+        furi_hal_light_rainbow_stop_locked();
+        lp5562_set_channel_src(
+            &furi_hal_i2c_handle_power,
+            LP5562ChannelRed | LP5562ChannelGreen | LP5562ChannelBlue,
+            LP5562Direct);
     }
 
     if(light & LightRed) {
+        rgb_values[0] = value;
         lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelRed, value);
     }
     if(light & LightGreen) {
+        rgb_values[1] = value;
         lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelGreen, value);
     }
     if(light & LightBlue) {
+        rgb_values[2] = value;
         lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelBlue, value);
     }
+
+    if((light & (LightRed | LightGreen | LightBlue)) &&
+       (rgb_values[0] == 0) && (rgb_values[1] == 0) && (rgb_values[2] == 0)) {
+        furi_hal_light_rainbow_start_locked();
+    }
+
     if(light & LightBacklight) {
         if(momentum_settings.rgb_backlight) {
             rgb_backlight_update(value, false);
@@ -78,6 +154,10 @@ void furi_hal_light_set(Light light, uint8_t value) {
 
 void furi_hal_light_blink_start(Light light, uint8_t brightness, uint16_t on_time, uint16_t period) {
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+    furi_hal_light_rainbow_stop_locked();
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine1);
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine2);
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine3);
     lp5562_set_channel_src(
         &furi_hal_i2c_handle_power,
         LP5562ChannelRed | LP5562ChannelGreen | LP5562ChannelBlue,
