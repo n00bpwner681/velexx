@@ -36,12 +36,12 @@ static void furi_hal_light_rainbow_start_locked(void) {
     if(rainbow_running || blink_running || !furi_hal_light_rgb_is_idle()) return;
 
     /*
-     * Each engine drives one RGB channel. A 10-step-time ramp produces a
-     * smooth triangle wave. The initial wait offsets the green and blue
-     * channels; the branch loops back to the ramp, not the initial wait.
+     * Each engine drives one RGB channel. The channels are phase-shifted
+     * by 120 degrees so at least two channels remain lit during transitions.
+     * Initial waits run only once; each infinite branch loops over the ramps.
      *
      * LP5562 Ramp/Wait: prescale=0, step_time=10, increment=127 (128 steps).
-     * Branch loop count=0 means repeat forever.
+     * A branch loop count of zero means repeat forever.
      */
     const uint16_t ramp_up = 0x0A7FU;
     const uint16_t ramp_down = 0x0AFFU;
@@ -57,24 +57,27 @@ static void furi_hal_light_rainbow_start_locked(void) {
     red_program[3] = ramp_up;
     red_program[4] = ramp_down;
     red_program[5] = ramp_down;
-    red_program[6] = 0x0000U; /* Go to start */
+    red_program[6] = 0xA002U; /* Infinite loop to ramp at step 2 */
 
     green_program[0] = 0x4000U;
     green_program[1] = phase_wait;
-    green_program[2] = ramp_up;
+    green_program[2] = phase_wait;
     green_program[3] = ramp_up;
-    green_program[4] = ramp_down;
+    green_program[4] = ramp_up;
     green_program[5] = ramp_down;
-    green_program[6] = 0x0000U;
+    green_program[6] = ramp_down;
+    green_program[7] = 0xA003U; /* Infinite loop to ramp at step 3 */
 
     blue_program[0] = 0x4000U;
     blue_program[1] = phase_wait;
     blue_program[2] = phase_wait;
-    blue_program[3] = ramp_up;
-    blue_program[4] = ramp_up;
-    blue_program[5] = ramp_down;
-    blue_program[6] = ramp_down;
-    blue_program[7] = 0x0000U; /* Go to start */
+    blue_program[3] = phase_wait;
+    blue_program[4] = phase_wait;
+    blue_program[5] = ramp_up;
+    blue_program[6] = ramp_up;
+    blue_program[7] = ramp_down;
+    blue_program[8] = ramp_down;
+    blue_program[9] = 0xA005U; /* Infinite loop to ramp at step 5 */
 
     lp5562_execute_program(
         &furi_hal_i2c_handle_power, LP5562Engine3, LP5562ChannelRed, red_program);
