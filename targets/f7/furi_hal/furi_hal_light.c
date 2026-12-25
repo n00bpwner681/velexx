@@ -146,8 +146,7 @@ void furi_hal_light_set(Light light, uint8_t value) {
         if(momentum_settings.rgb_backlight) {
             rgb_backlight_update(value, false);
         } else {
-            lp5562_set_channel_src(
-                &furi_hal_i2c_handle_power, LP5562ChannelWhite, LP5562Direct);
+            lp5562_set_channel_src(&furi_hal_i2c_handle_power, LP5562ChannelWhite, LP5562Direct);
             lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelWhite, value);
         }
     }
