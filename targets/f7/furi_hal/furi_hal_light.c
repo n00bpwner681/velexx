@@ -36,16 +36,16 @@ static void furi_hal_light_rainbow_start_locked(void) {
     if(rainbow_running || blink_running || !furi_hal_light_rgb_is_idle()) return;
 
     /*
-     * Each engine drives one RGB channel. A 7-step-time ramp produces a
+     * Each engine drives one RGB channel. A 10-step-time ramp produces a
      * smooth triangle wave. The initial wait offsets the green and blue
      * channels; the branch loops back to the ramp, not the initial wait.
      *
-     * LP5562 Ramp/Wait: prescale=0, step_time=7, increment=127 (128 steps).
+     * LP5562 Ramp/Wait: prescale=0, step_time=10, increment=127 (128 steps).
      * Branch loop count=0 means repeat forever.
      */
-    const uint16_t ramp_up = 0x077FU;
-    const uint16_t ramp_down = 0x07FFU;
-    const uint16_t phase_wait = 0x7E00U; /* ~983 ms */
+    const uint16_t ramp_up = 0x0A7FU;
+    const uint16_t ramp_down = 0x0AFFU;
+    const uint16_t phase_wait = 0x7600U; /* ~842 ms */
 
     uint16_t red_program[16] = {0};
     uint16_t green_program[16] = {0};
