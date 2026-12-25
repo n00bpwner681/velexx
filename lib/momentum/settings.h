@@ -37,6 +37,9 @@ typedef enum {
     MenuStyleMinimal,
     MenuStyleMatrix,
     MenuStyleNeon,
+    MenuStyleFrost,
+    MenuStyleOLED,
+    MenuStyleSunset,
     MenuStyleCount,
 } MenuStyle;
 
