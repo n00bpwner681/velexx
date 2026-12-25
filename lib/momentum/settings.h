@@ -34,6 +34,9 @@ typedef enum {
     MenuStyleCarousel,
     MenuStyleTerminal,
     MenuStyleRetroblox,
+    MenuStyleMinimal,
+    MenuStyleMatrix,
+    MenuStyleNeon,
     MenuStyleCount,
 } MenuStyle;
 
