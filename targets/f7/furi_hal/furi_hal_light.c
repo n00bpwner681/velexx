@@ -57,7 +57,7 @@ static void furi_hal_light_rainbow_start_locked(void) {
     red_program[3] = ramp_up;
     red_program[4] = ramp_down;
     red_program[5] = ramp_down;
-    red_program[6] = 0xA002U; /* infinite branch to command 2 */
+    red_program[6] = 0x0000U; /* Go to start */
 
     green_program[0] = 0x4000U;
     green_program[1] = phase_wait;
@@ -65,7 +65,7 @@ static void furi_hal_light_rainbow_start_locked(void) {
     green_program[3] = ramp_up;
     green_program[4] = ramp_down;
     green_program[5] = ramp_down;
-    green_program[6] = 0xA002U;
+    green_program[6] = 0x0000U;
 
     blue_program[0] = 0x4000U;
     blue_program[1] = phase_wait;
@@ -74,7 +74,7 @@ static void furi_hal_light_rainbow_start_locked(void) {
     blue_program[4] = ramp_up;
     blue_program[5] = ramp_down;
     blue_program[6] = ramp_down;
-    blue_program[7] = 0xA003U; /* infinite branch to command 3 */
+    blue_program[7] = 0x0000U; /* Go to start */
 
     lp5562_execute_program(
         &furi_hal_i2c_handle_power, LP5562Engine3, LP5562ChannelRed, red_program);
