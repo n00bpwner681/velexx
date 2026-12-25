@@ -1043,6 +1043,7 @@ static void menu_process_up(Menu* menu) {
                 if(count) position = (position + count - (3 % count)) % count;
                 break;
             case MenuStyleRetroblox:
+            case MenuStyleNeon:
                 if(count) position = (position + count - (2 % count)) % count;
                 break;
             default:
