@@ -9,7 +9,7 @@
 #define TAG "TarArch"
 
 #define MAX_NAME_LEN    254
-#define FILE_BLOCK_SIZE (10 * 1024)
+#define FILE_BLOCK_SIZE (16 * 1024)
 
 #define FILE_OPEN_NTRIES      10
 #define FILE_OPEN_RETRY_DELAY 25
@@ -43,6 +43,7 @@ typedef struct TarArchive {
     tar_unpack_read_cb read_cb;
     void* read_cb_context;
     uint8_t read_progress_percent;
+    size_t read_progress_total;
     bool read_progress_valid;
 } TarArchive;
 
@@ -147,6 +148,7 @@ TarArchive* tar_archive_alloc(Storage* storage) {
     archive->stream = storage_file_alloc(archive->storage);
     archive->unpack_cb = NULL;
     archive->read_progress_percent = 0;
+    archive->read_progress_total = 0;
     archive->read_progress_valid = false;
     return archive;
 }
@@ -253,6 +255,7 @@ void tar_archive_set_read_callback(TarArchive* archive, tar_unpack_read_cb callb
     archive->read_cb = callback;
     archive->read_cb_context = context;
     archive->read_progress_percent = 0;
+    archive->read_progress_total = storage_file_size(archive->stream);
     archive->read_progress_valid = false;
 }
 
@@ -368,7 +371,7 @@ static bool archive_extract_current_file(TarArchive* archive, const char* dst_pa
 
             if(archive->read_cb) {
                 const size_t progress = storage_file_tell(archive->stream);
-                const size_t total = storage_file_size(archive->stream);
+                const size_t total = archive->read_progress_total;
                 const uint8_t percent = total ? (uint8_t)(progress * 100 / total) : 100;
 
                 /* Updating the UI for every 10 KB block is expensive on the Flipper.
