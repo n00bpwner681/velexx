@@ -588,8 +588,14 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                 menu_centered_icon(canvas, item, x + 12, y, 16, 16);
                 menu_get_name(item, name, true);
                 elements_scrollable_text_line_centered(
-                    canvas, x + 20, y + 26, 38, name,
-                    menu_scroll_counter(model, selected), false, true);
+                    canvas,
+                    x + 20,
+                    y + 26,
+                    38,
+                    name,
+                    menu_scroll_counter(model, selected),
+                    false,
+                    true);
                 if(selected) canvas_set_color(canvas, ColorBlack);
             }
             elements_scrollbar_horizontal(canvas, 0, 63, 128, position, items_count);
@@ -606,8 +612,14 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                     menu_centered_icon_scaled(canvas, item, 45, 5, 38, 38, 125, 125);
                     menu_get_name(item, name, false);
                     elements_scrollable_text_line_centered(
-                        canvas, 64, 55, 120, name,
-                        menu_scroll_counter(model, true), false, true);
+                        canvas,
+                        64,
+                        55,
+                        120,
+                        name,
+                        menu_scroll_counter(model, true),
+                        false,
+                        true);
                 } else {
                     size_t x = i < 0 ? 13 : 99;
                     elements_slightly_rounded_frame(canvas, x, 13, 16, 24);
@@ -629,13 +641,13 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                     canvas_draw_box(canvas, 1, y - 7, 125, 9);
                     canvas_set_color(canvas, ColorWhite);
                 }
-                char prefix[8];
+                char prefix[16];
                 snprintf(prefix, sizeof(prefix), "%c%02u", selected ? '>' : ' ', (unsigned int)i);
                 canvas_draw_str(canvas, 3, y, prefix);
                 item = MenuItemArray_get(model->items, i);
                 menu_get_name(item, name, true);
-                elements_scrollable_text_line(canvas, 26, y, 98, name,
-                    menu_scroll_counter(model, selected), false);
+                elements_scrollable_text_line(
+                    canvas, 26, y, 98, name, menu_scroll_counter(model, selected), false);
                 if(selected) canvas_set_color(canvas, ColorBlack);
             }
             elements_scrollbar(canvas, position, items_count);
@@ -666,8 +678,14 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                 menu_centered_icon(canvas, item, x + 12, y, 16, 15);
                 menu_get_name(item, name, true);
                 elements_scrollable_text_line_centered(
-                    canvas, x + 20, y + 20, 38, name,
-                    menu_scroll_counter(model, selected), false, true);
+                    canvas,
+                    x + 20,
+                    y + 20,
+                    38,
+                    name,
+                    menu_scroll_counter(model, selected),
+                    false,
+                    true);
                 if(selected) canvas_set_color(canvas, ColorBlack);
             }
             canvas_draw_str(canvas, 3, 62, "GAMES");
@@ -1052,8 +1070,11 @@ static void menu_process_left(Menu* menu) {
             case MenuStyleRetroblox:
             case MenuStyleCarousel:
             case MenuStyleTerminal:
-                if(position > 0) position--;
-                else position = count - 1;
+                if(position > 0) {
+                    position--;
+                } else {
+                    position = count - 1;
+                }
                 break;
             case MenuStyleC64:
                 if((position % 10) < 5) {
@@ -1124,8 +1145,11 @@ static void menu_process_right(Menu* menu) {
             case MenuStyleRetroblox:
             case MenuStyleCarousel:
             case MenuStyleTerminal:
-                if(position < count - 1) position++;
-                else position = 0;
+                if(position < count - 1) {
+                    position++;
+                } else {
+                    position = 0;
+                }
                 break;
             case MenuStyleC64:
                 if((position % 10) < 5) {
