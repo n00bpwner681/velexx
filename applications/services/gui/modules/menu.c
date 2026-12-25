@@ -569,6 +569,269 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
 
             break;
         }
+        case MenuStyleGrid: {
+            canvas_set_font(canvas, FontSecondary);
+            size_t page_start = (position / 6) * 6;
+            for(size_t i = 0; i < 6; i++) {
+                size_t index = page_start + i;
+                if(index >= items_count) continue;
+                size_t x = (i % 3) * 42 + 1;
+                size_t y = (i / 3) * 31 + 1;
+                bool selected = index == position;
+                item = MenuItemArray_get(model->items, index);
+                if(selected) {
+                    elements_slightly_rounded_box(canvas, x, y, 40, 29);
+                    canvas_set_color(canvas, ColorWhite);
+                } else {
+                    elements_slightly_rounded_frame(canvas, x, y, 40, 29);
+                }
+                menu_centered_icon(canvas, item, x + 12, y, 16, 16);
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line_centered(
+                    canvas,
+                    x + 20,
+                    y + 26,
+                    38,
+                    name,
+                    menu_scroll_counter(model, selected),
+                    false,
+                    true);
+                if(selected) canvas_set_color(canvas, ColorBlack);
+            }
+            elements_scrollbar_horizontal(canvas, 0, 63, 128, position, items_count);
+            break;
+        }
+        case MenuStyleCarousel: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_frame(canvas, 0, 0, 128, 64);
+            for(int8_t i = -1; i <= 1; i++) {
+                shift_position = (position + items_count + i) % items_count;
+                item = MenuItemArray_get(model->items, shift_position);
+                if(i == 0) {
+                    elements_bold_rounded_frame(canvas, 43, 3, 42, 42);
+                    menu_centered_icon_scaled(canvas, item, 45, 5, 38, 38, 125, 125);
+                    menu_get_name(item, name, false);
+                    elements_scrollable_text_line_centered(
+                        canvas, 64, 55, 120, name, menu_scroll_counter(model, true), false, true);
+                } else {
+                    size_t x = i < 0 ? 13 : 99;
+                    elements_slightly_rounded_frame(canvas, x, 13, 16, 24);
+                    menu_centered_icon_scaled(canvas, item, x + 1, 14, 14, 22, 65, 65);
+                }
+            }
+            elements_scrollbar_horizontal(canvas, 0, 62, 128, position, items_count);
+            break;
+        }
+        case MenuStyleTerminal: {
+            canvas_set_font(canvas, FontKeyboard);
+            canvas_draw_str(canvas, 3, 8, "> VELEXX / MAIN MENU");
+            canvas_draw_line(canvas, 2, 11, 125, 11);
+            size_t start = position > 2 ? position - 2 : 0;
+            for(size_t i = start; i < items_count && i < start + 5; i++) {
+                bool selected = i == position;
+                size_t y = 21 + (i - start) * 9;
+                if(selected) {
+                    canvas_draw_box(canvas, 1, y - 7, 125, 9);
+                    canvas_set_color(canvas, ColorWhite);
+                }
+                char prefix[16];
+                snprintf(prefix, sizeof(prefix), "%c%02u", selected ? '>' : ' ', (unsigned int)i);
+                canvas_draw_str(canvas, 3, y, prefix);
+                item = MenuItemArray_get(model->items, i);
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(
+                    canvas, 26, y, 98, name, menu_scroll_counter(model, selected), false);
+                if(selected) canvas_set_color(canvas, ColorBlack);
+            }
+            elements_scrollbar(canvas, position, items_count);
+            break;
+        }
+        case MenuStyleRetroblox: {
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_box(canvas, 0, 0, 128, 10);
+            canvas_set_color(canvas, ColorWhite);
+            canvas_draw_str(canvas, 4, 8, "RETROBLOX");
+            canvas_draw_str_aligned(canvas, 124, 8, AlignRight, AlignBottom, "HOME");
+            canvas_set_color(canvas, ColorBlack);
+            canvas_draw_line(canvas, 0, 11, 127, 11);
+
+            size_t page_start = (position / 4) * 4;
+            for(size_t i = 0; i < 4; i++) {
+                size_t index = page_start + i;
+                if(index >= items_count) continue;
+
+                size_t x = (i % 2) * 64 + 1;
+                size_t y = 13 + (i / 2) * 23;
+                bool selected = index == position;
+                item = MenuItemArray_get(model->items, index);
+
+                if(selected) {
+                    elements_slightly_rounded_box(canvas, x, y, 62, 20);
+                    canvas_set_color(canvas, ColorWhite);
+                } else {
+                    elements_slightly_rounded_frame(canvas, x, y, 62, 20);
+                }
+
+                menu_centered_icon(canvas, item, x + 2, y + 2, 16, 16);
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(
+                    canvas,
+                    x + 19,
+                    y + 13,
+                    41,
+                    name,
+                    menu_scroll_counter(model, selected),
+                    false);
+                if(selected) canvas_set_color(canvas, ColorBlack);
+            }
+
+            canvas_draw_str(canvas, 3, 62, "APPS");
+            canvas_draw_str_aligned(canvas, 125, 62, AlignRight, AlignBottom, "OK OPEN");
+            break;
+        }
+        case MenuStyleMinimal: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str(canvas, 4, 9, "VELEXX");
+            canvas_draw_line(canvas, 3, 13, 124, 13);
+            size_t start = position > 2 ? position - 2 : 0;
+            for(size_t i = start; i < items_count && i < start + 5; i++) {
+                bool selected = i == position;
+                size_t y = 23 + (i - start) * 8;
+                item = MenuItemArray_get(model->items, i);
+                if(selected) {
+                    canvas_draw_box(canvas, 3, y - 7, 122, 8);
+                    canvas_set_color(canvas, ColorWhite);
+                }
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(canvas, 7, y, 116, name,
+                                              menu_scroll_counter(model, selected), false);
+                if(selected) canvas_set_color(canvas, ColorBlack);
+            }
+            elements_scrollbar(canvas, position, items_count);
+            break;
+        }
+        case MenuStyleMatrix: {
+            canvas_set_font(canvas, FontKeyboard);
+            canvas_draw_str(canvas, 3, 8, "VELEXX://APPS");
+            canvas_draw_line(canvas, 2, 11, 125, 11);
+            size_t start = position > 3 ? position - 3 : 0;
+            for(size_t i = start; i < items_count && i < start + 6; i++) {
+                bool selected = i == position;
+                size_t y = 19 + (i - start) * 8;
+                item = MenuItemArray_get(model->items, i);
+                if(selected) {
+                    canvas_draw_frame(canvas, 2, y - 7, 124, 8);
+                    canvas_draw_str(canvas, 5, y, ">");
+                } else {
+                    canvas_draw_str(canvas, 5, y, ".");
+                }
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(canvas, 14, y, 109, name,
+                                              menu_scroll_counter(model, selected), false);
+            }
+            elements_scrollbar(canvas, position, items_count);
+            break;
+        }
+        case MenuStyleNeon: {
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_rframe(canvas, 1, 1, 126, 62, 5);
+            canvas_draw_str_aligned(canvas, 64, 8, AlignCenter, AlignBottom, "VELEXX SELECT");
+            size_t page_start = (position / 4) * 4;
+            for(size_t i = 0; i < 4; i++) {
+                size_t index = page_start + i;
+                if(index >= items_count) continue;
+                size_t x = (i % 2) * 62 + 3;
+                size_t y = 15 + (i / 2) * 22;
+                bool selected = index == position;
+                item = MenuItemArray_get(model->items, index);
+                if(selected) {
+                    canvas_draw_rframe(canvas, x, y, 60, 20, 3);
+                    canvas_draw_line(canvas, x + 4, y + 2, x + 55, y + 2);
+                } else {
+                    canvas_draw_frame(canvas, x, y, 60, 20);
+                }
+                menu_centered_icon(canvas, item, x + 2, y + 2, 16, 16);
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(canvas, x + 19, y + 13, 39, name,
+                                              menu_scroll_counter(model, selected), false);
+            }
+            canvas_draw_str(canvas, 5, 61, "NAV");
+            canvas_draw_str_aligned(canvas, 123, 61, AlignRight, AlignBottom, "OK");
+            break;
+        }
+        case MenuStyleFrost: {
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_rframe(canvas, 2, 2, 124, 60, 4);
+            canvas_draw_str(canvas, 7, 10, "VELEXX / FROST");
+            canvas_draw_line(canvas, 7, 13, 120, 13);
+            size_t start = position > 2 ? position - 2 : 0;
+            for(size_t i = start; i < items_count && i < start + 5; i++) {
+                bool selected = i == position;
+                size_t y = 22 + (i - start) * 8;
+                item = MenuItemArray_get(model->items, i);
+                if(selected) {
+                    canvas_draw_rframe(canvas, 6, y - 7, 116, 8, 2);
+                    canvas_draw_str(canvas, 9, y, ">");
+                } else {
+                    canvas_draw_str(canvas, 9, y, "-");
+                }
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(
+                    canvas, 18, y, 100, name, menu_scroll_counter(model, selected), false);
+            }
+            break;
+        }
+        case MenuStyleOLED: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_box(canvas, 0, 0, 128, 12);
+            canvas_set_color(canvas, ColorWhite);
+            canvas_draw_str(canvas, 4, 9, "VELEXX");
+            canvas_draw_str_aligned(canvas, 124, 9, AlignRight, AlignBottom, "OLED");
+            canvas_set_color(canvas, ColorBlack);
+            size_t start = position > 2 ? position - 2 : 0;
+            for(size_t i = start; i < items_count && i < start + 6; i++) {
+                bool selected = i == position;
+                size_t y = 21 + (i - start) * 7;
+                item = MenuItemArray_get(model->items, i);
+                if(selected) {
+                    canvas_draw_box(canvas, 3, y - 6, 122, 7);
+                    canvas_set_color(canvas, ColorWhite);
+                    canvas_draw_str(canvas, 7, y, ">");
+                }
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(
+                    canvas, 17, y, 105, name, menu_scroll_counter(model, selected), false);
+                if(selected) canvas_set_color(canvas, ColorBlack);
+            }
+            elements_scrollbar(canvas, position, items_count);
+            break;
+        }
+        case MenuStyleSunset: {
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_frame(canvas, 0, 0, 128, 64);
+            canvas_draw_rframe(canvas, 3, 3, 122, 13, 4);
+            canvas_draw_str_aligned(canvas, 64, 12, AlignCenter, AlignBottom, "SUNSET");
+            size_t page_start = (position / 4) * 4;
+            for(size_t i = 0; i < 4; i++) {
+                size_t index = page_start + i;
+                if(index >= items_count) continue;
+                size_t x = (i % 2) * 62 + 2;
+                size_t y = 20 + (i / 2) * 20;
+                bool selected = index == position;
+                item = MenuItemArray_get(model->items, index);
+                if(selected) {
+                    elements_bold_rounded_frame(canvas, x, y, 60, 18);
+                } else {
+                    elements_slightly_rounded_frame(canvas, x, y, 60, 18);
+                }
+                menu_centered_icon(canvas, item, x + 1, y + 1, 16, 16);
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(
+                    canvas, x + 18, y + 12, 40, name, menu_scroll_counter(model, selected), false);
+            }
+            canvas_draw_line(canvas, 5, 62, 123, 62);
+            break;
+        }
         default:
             break;
         }
@@ -823,6 +1086,12 @@ static void menu_process_up(Menu* menu) {
             switch(momentum_settings.menu_style) {
             case MenuStyleList:
             case MenuStyleMNTM:
+            case MenuStyleTerminal:
+            case MenuStyleCarousel:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
+            case MenuStyleFrost:
+            case MenuStyleOLED:
                 if(position > 0) {
                     position--;
                 } else {
@@ -845,6 +1114,14 @@ static void menu_process_up(Menu* menu) {
                 }
                 break;
 
+            case MenuStyleGrid:
+                if(count) position = (position + count - (3 % count)) % count;
+                break;
+            case MenuStyleRetroblox:
+            case MenuStyleNeon:
+            case MenuStyleSunset:
+                if(count) position = (position + count - (2 % count)) % count;
+                break;
             default:
                 break;
             }
@@ -865,6 +1142,12 @@ static void menu_process_down(Menu* menu) {
             switch(momentum_settings.menu_style) {
             case MenuStyleList:
             case MenuStyleMNTM:
+            case MenuStyleTerminal:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
+            case MenuStyleCarousel:
+            case MenuStyleFrost:
+            case MenuStyleOLED:
                 if(position < count - 1) {
                     position++;
                 } else {
@@ -887,6 +1170,14 @@ static void menu_process_down(Menu* menu) {
                 }
                 break;
 
+            case MenuStyleGrid:
+                if(count) position = (position + 3) % count;
+                break;
+            case MenuStyleRetroblox:
+            case MenuStyleNeon:
+            case MenuStyleSunset:
+                if(count) position = (position + 2) % count;
+                break;
             default:
                 break;
             }
@@ -931,6 +1222,22 @@ static void menu_process_left(Menu* menu) {
                     vertical_offset = count - 8;
                 }
                 model->vertical_offset = vertical_offset;
+                break;
+            case MenuStyleGrid:
+            case MenuStyleRetroblox:
+            case MenuStyleCarousel:
+            case MenuStyleTerminal:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
+            case MenuStyleNeon:
+            case MenuStyleFrost:
+            case MenuStyleOLED:
+            case MenuStyleSunset:
+                if(position > 0) {
+                    position--;
+                } else {
+                    position = count - 1;
+                }
                 break;
             case MenuStyleC64:
                 if((position % 10) < 5) {
@@ -996,6 +1303,22 @@ static void menu_process_right(Menu* menu) {
                     vertical_offset = 0;
                 }
                 model->vertical_offset = vertical_offset;
+                break;
+            case MenuStyleGrid:
+            case MenuStyleRetroblox:
+            case MenuStyleCarousel:
+            case MenuStyleTerminal:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
+            case MenuStyleNeon:
+            case MenuStyleFrost:
+            case MenuStyleOLED:
+            case MenuStyleSunset:
+                if(position < count - 1) {
+                    position++;
+                } else {
+                    position = 0;
+                }
                 break;
             case MenuStyleC64:
                 if((position % 10) < 5) {

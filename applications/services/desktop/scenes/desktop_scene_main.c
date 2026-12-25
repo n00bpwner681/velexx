@@ -74,6 +74,10 @@ void desktop_scene_main_on_enter(void* context) {
     Desktop* desktop = (Desktop*)context;
     DesktopMainView* main_view = desktop->main_view;
 
+    /* Restart the RGB rainbow whenever the home screen is entered. */
+    furi_hal_light_blink_stop();
+    furi_hal_light_set(LightRed | LightGreen | LightBlue, 0);
+
     animation_manager_set_context(desktop->animation_manager, desktop);
     animation_manager_set_new_idle_callback(
         desktop->animation_manager, desktop_scene_main_new_idle_animation_callback);
