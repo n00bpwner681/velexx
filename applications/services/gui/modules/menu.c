@@ -1119,6 +1119,7 @@ static void menu_process_up(Menu* menu) {
                 break;
             case MenuStyleRetroblox:
             case MenuStyleNeon:
+            case MenuStyleSunset:
                 if(count) position = (position + count - (2 % count)) % count;
                 break;
             default:
@@ -1174,6 +1175,7 @@ static void menu_process_down(Menu* menu) {
                 break;
             case MenuStyleRetroblox:
             case MenuStyleNeon:
+            case MenuStyleSunset:
                 if(count) position = (position + 2) % count;
                 break;
             default:
