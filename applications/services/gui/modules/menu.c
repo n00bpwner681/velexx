@@ -689,6 +689,76 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
             canvas_draw_str_aligned(canvas, 125, 62, AlignRight, AlignBottom, "OK OPEN");
             break;
         }
+        case MenuStyleMinimal: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str(canvas, 4, 9, "VELEXX");
+            canvas_draw_line(canvas, 3, 13, 124, 13);
+            size_t start = position > 2 ? position - 2 : 0;
+            for(size_t i = start; i < items_count && i < start + 5; i++) {
+                bool selected = i == position;
+                size_t y = 23 + (i - start) * 8;
+                item = MenuItemArray_get(model->items, i);
+                if(selected) {
+                    canvas_draw_box(canvas, 3, y - 7, 122, 8);
+                    canvas_set_color(canvas, ColorWhite);
+                }
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(canvas, 7, y, 116, name,
+                                              menu_scroll_counter(model, selected), false);
+                if(selected) canvas_set_color(canvas, ColorBlack);
+            }
+            elements_scrollbar(canvas, position, items_count);
+            break;
+        }
+        case MenuStyleMatrix: {
+            canvas_set_font(canvas, FontKeyboard);
+            canvas_draw_str(canvas, 3, 8, "VELEXX://APPS");
+            canvas_draw_line(canvas, 2, 11, 125, 11);
+            size_t start = position > 3 ? position - 3 : 0;
+            for(size_t i = start; i < items_count && i < start + 6; i++) {
+                bool selected = i == position;
+                size_t y = 19 + (i - start) * 8;
+                item = MenuItemArray_get(model->items, i);
+                if(selected) {
+                    canvas_draw_frame(canvas, 2, y - 7, 124, 8);
+                    canvas_draw_str(canvas, 5, y, ">");
+                } else {
+                    canvas_draw_str(canvas, 5, y, ".");
+                }
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(canvas, 14, y, 109, name,
+                                              menu_scroll_counter(model, selected), false);
+            }
+            elements_scrollbar(canvas, position, items_count);
+            break;
+        }
+        case MenuStyleNeon: {
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_rframe(canvas, 1, 1, 126, 62, 5);
+            canvas_draw_str_aligned(canvas, 64, 8, AlignCenter, AlignBottom, "VELEXX SELECT");
+            size_t page_start = (position / 4) * 4;
+            for(size_t i = 0; i < 4; i++) {
+                size_t index = page_start + i;
+                if(index >= items_count) continue;
+                size_t x = (i % 2) * 62 + 3;
+                size_t y = 15 + (i / 2) * 22;
+                bool selected = index == position;
+                item = MenuItemArray_get(model->items, index);
+                if(selected) {
+                    canvas_draw_rframe(canvas, x, y, 60, 20, 3);
+                    canvas_draw_line(canvas, x + 4, y + 2, x + 55, y + 2);
+                } else {
+                    canvas_draw_frame(canvas, x, y, 60, 20);
+                }
+                menu_centered_icon(canvas, item, x + 2, y + 2, 16, 16);
+                menu_get_name(item, name, true);
+                elements_scrollable_text_line(canvas, x + 19, y + 13, 39, name,
+                                              menu_scroll_counter(model, selected), false);
+            }
+            canvas_draw_str(canvas, 5, 61, "NAV");
+            canvas_draw_str_aligned(canvas, 123, 61, AlignRight, AlignBottom, "OK");
+            break;
+        }
         default:
             break;
         }
@@ -945,6 +1015,8 @@ static void menu_process_up(Menu* menu) {
             case MenuStyleMNTM:
             case MenuStyleTerminal:
             case MenuStyleCarousel:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
                 if(position > 0) {
                     position--;
                 } else {
@@ -994,6 +1066,8 @@ static void menu_process_down(Menu* menu) {
             case MenuStyleList:
             case MenuStyleMNTM:
             case MenuStyleTerminal:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
                 if(position < count - 1) {
                     position++;
                 } else {
@@ -1020,6 +1094,7 @@ static void menu_process_down(Menu* menu) {
                 if(count) position = (position + 3) % count;
                 break;
             case MenuStyleRetroblox:
+            case MenuStyleNeon:
                 if(count) position = (position + 2) % count;
                 break;
             default:
@@ -1071,6 +1146,9 @@ static void menu_process_left(Menu* menu) {
             case MenuStyleRetroblox:
             case MenuStyleCarousel:
             case MenuStyleTerminal:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
+            case MenuStyleNeon:
                 if(position > 0) {
                     position--;
                 } else {
@@ -1146,6 +1224,9 @@ static void menu_process_right(Menu* menu) {
             case MenuStyleRetroblox:
             case MenuStyleCarousel:
             case MenuStyleTerminal:
+            case MenuStyleMinimal:
+            case MenuStyleMatrix:
+            case MenuStyleNeon:
                 if(position < count - 1) {
                     position++;
                 } else {
