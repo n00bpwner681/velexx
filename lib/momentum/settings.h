@@ -30,6 +30,10 @@ typedef enum {
     MenuStyleCompact,
     MenuStyleMNTM,
     MenuStyleCoverFlow,
+    MenuStyleGrid,
+    MenuStyleCarousel,
+    MenuStyleTerminal,
+    MenuStyleRetroblox,
     MenuStyleCount,
 } MenuStyle;
 
