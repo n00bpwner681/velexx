@@ -1054,13 +1054,6 @@ static void menu_process_left(Menu* menu) {
                 if(position > 0) position--;
                 else position = count - 1;
                 break;
-            case MenuStyleGrid:
-            case MenuStyleRetroblox:
-            case MenuStyleCarousel:
-            case MenuStyleTerminal:
-                if(position < count - 1) position++;
-                else position = 0;
-                break;
             case MenuStyleC64:
                 if((position % 10) < 5) {
                     position = position + 5;
@@ -1125,6 +1118,13 @@ static void menu_process_right(Menu* menu) {
                     vertical_offset = 0;
                 }
                 model->vertical_offset = vertical_offset;
+                break;
+            case MenuStyleGrid:
+            case MenuStyleRetroblox:
+            case MenuStyleCarousel:
+            case MenuStyleTerminal:
+                if(position < count - 1) position++;
+                else position = 0;
                 break;
             case MenuStyleC64:
                 if((position % 10) < 5) {
