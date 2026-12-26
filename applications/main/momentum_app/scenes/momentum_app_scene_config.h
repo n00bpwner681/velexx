@@ -1,4 +1,5 @@
 ADD_SCENE(momentum_app, start, Start)
+ADD_SCENE(momentum_app, control_center, ControlCenter)
 ADD_SCENE(momentum_app, interface, Interface)
 ADD_SCENE(momentum_app, interface_graphics, InterfaceGraphics)
 ADD_SCENE(momentum_app, interface_graphics_pack, InterfaceGraphicsPack)
