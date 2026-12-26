@@ -703,8 +703,8 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                     canvas_set_color(canvas, ColorWhite);
                 }
                 menu_get_name(item, name, true);
-                elements_scrollable_text_line(canvas, 7, y, 116, name,
-                                              menu_scroll_counter(model, selected), false);
+                elements_scrollable_text_line(
+                    canvas, 7, y, 116, name, menu_scroll_counter(model, selected), false);
                 if(selected) canvas_set_color(canvas, ColorBlack);
             }
             elements_scrollbar(canvas, position, items_count);
@@ -726,8 +726,8 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                     canvas_draw_str(canvas, 5, y, ".");
                 }
                 menu_get_name(item, name, true);
-                elements_scrollable_text_line(canvas, 14, y, 109, name,
-                                              menu_scroll_counter(model, selected), false);
+                elements_scrollable_text_line(
+                    canvas, 14, y, 109, name, menu_scroll_counter(model, selected), false);
             }
             elements_scrollbar(canvas, position, items_count);
             break;
@@ -752,8 +752,8 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
                 }
                 menu_centered_icon(canvas, item, x + 2, y + 2, 16, 16);
                 menu_get_name(item, name, true);
-                elements_scrollable_text_line(canvas, x + 19, y + 13, 39, name,
-                                              menu_scroll_counter(model, selected), false);
+                elements_scrollable_text_line(
+                    canvas, x + 19, y + 13, 39, name, menu_scroll_counter(model, selected), false);
             }
             canvas_draw_str(canvas, 5, 61, "NAV");
             canvas_draw_str_aligned(canvas, 123, 61, AlignRight, AlignBottom, "OK");
