@@ -36,6 +36,8 @@ void momentum_app_scene_control_center_on_enter(void* context) {
     VariableItemList* list = app->var_item_list;
     VariableItem* item;
 
+    variable_item_list_set_header(list, "VELEXX CONTROL CENTER");
+
     item = variable_item_list_add(
         list,
         "Rainbow LED",
