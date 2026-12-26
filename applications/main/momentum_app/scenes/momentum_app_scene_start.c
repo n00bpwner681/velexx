@@ -17,7 +17,7 @@ void momentum_app_scene_start_on_enter(void* context) {
     VariableItemList* var_item_list = app->var_item_list;
     VariableItem* item;
 
-    item = variable_item_list_add(var_item_list, "VELEXX Control Center", 0, NULL, app);
+    item = variable_item_list_add(var_item_list, "VELEXX CONTROL CENTER", 0, NULL, app);
     variable_item_set_current_value_text(item, ">");
 
     item = variable_item_list_add(var_item_list, "Interface", 0, NULL, app);
