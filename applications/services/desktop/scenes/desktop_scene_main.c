@@ -1,5 +1,6 @@
 #include <furi.h>
 #include <furi_hal.h>
+#include <momentum/momentum.h>
 #include <applications.h>
 #include <assets_icons.h>
 #include <loader/loader.h>
@@ -74,9 +75,8 @@ void desktop_scene_main_on_enter(void* context) {
     Desktop* desktop = (Desktop*)context;
     DesktopMainView* main_view = desktop->main_view;
 
-    /* Restart the RGB rainbow whenever the home screen is entered. */
-    furi_hal_light_blink_stop();
-    furi_hal_light_set(LightRed | LightGreen | LightBlue, 0);
+    /* Apply the saved VELEXX RGB LED preference whenever home is entered. */
+    furi_hal_light_rainbow_set(momentum_settings.rainbow_led);
 
     animation_manager_set_context(desktop->animation_manager, desktop);
     animation_manager_set_new_idle_callback(
