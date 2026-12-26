@@ -24,6 +24,12 @@ void furi_hal_light_init(void);
  */
 void furi_hal_light_set(Light light, uint8_t value);
 
+/** Enable or disable the automatic RGB rainbow effect.
+ *
+ * @param      enabled  true to run the rainbow effect
+ */
+void furi_hal_light_rainbow_set(bool enabled);
+
 /** Start hardware LED blinking mode
  *
  * @param      light  Light
