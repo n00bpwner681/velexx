@@ -33,7 +33,9 @@ static void furi_hal_light_rainbow_stop_locked(void) {
 }
 
 static void furi_hal_light_rainbow_start_locked(void) {
-    if(rainbow_running || blink_running || !furi_hal_light_rgb_is_idle()) return;
+    if(!momentum_settings.rainbow_led || rainbow_running || blink_running ||
+       !furi_hal_light_rgb_is_idle())
+        return;
 
     /*
      * Each engine drives one RGB channel. The channels are phase-shifted
@@ -113,6 +115,33 @@ void furi_hal_light_init(void) {
         LP5562Direct);
 
     furi_hal_light_rainbow_start_locked();
+    furi_hal_i2c_release(&furi_hal_i2c_handle_power);
+}
+
+void furi_hal_light_rainbow_set(bool enabled) {
+    furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+
+    furi_hal_light_rainbow_stop_locked();
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine1);
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine2);
+    lp5562_stop_program(&furi_hal_i2c_handle_power, LP5562Engine3);
+    lp5562_set_channel_src(
+        &furi_hal_i2c_handle_power,
+        LP5562ChannelRed | LP5562ChannelGreen | LP5562ChannelBlue,
+        LP5562Direct);
+
+    blink_running = false;
+    rgb_values[0] = 0;
+    rgb_values[1] = 0;
+    rgb_values[2] = 0;
+    lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelRed, 0);
+    lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelGreen, 0);
+    lp5562_set_channel_value(&furi_hal_i2c_handle_power, LP5562ChannelBlue, 0);
+
+    if(enabled) {
+        furi_hal_light_rainbow_start_locked();
+    }
+
     furi_hal_i2c_release(&furi_hal_i2c_handle_power);
 }
 
