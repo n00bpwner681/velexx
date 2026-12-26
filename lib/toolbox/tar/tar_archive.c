@@ -376,8 +376,9 @@ static bool archive_extract_current_file(TarArchive* archive, const char* dst_pa
 
                 /* Updating the UI for every 10 KB block is expensive on the Flipper.
                  * Only report progress when the displayed percentage changes. */
-                if(!archive->read_progress_valid ||
-                   percent != archive->read_progress_percent) {
+                if(
+                    !archive->read_progress_valid ||
+                    percent != archive->read_progress_percent) {
                     archive->read_progress_percent = percent;
                     archive->read_progress_valid = true;
                     archive->read_cb(progress, total, archive->read_cb_context);
