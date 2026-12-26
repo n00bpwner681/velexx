@@ -24,6 +24,9 @@
 
 #define STATUS_BAR_Y_SHIFT 13
 
+/* Internal VELEXX RGB LED control; not part of the external app SDK. */
+void furi_hal_light_rainbow_set(bool enabled);
+
 typedef enum {
     DesktopViewIdMain,
     DesktopViewIdLockMenu,
