@@ -674,14 +674,13 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
 
                 menu_centered_icon(canvas, item, x + 2, y + 2, 16, 16);
                 menu_get_name(item, name, true);
-                elements_scrollable_text_line(
-                    canvas,
-                    x + 19,
-                    y + 13,
-                    41,
-                    name,
-                    menu_scroll_counter(model, selected),
-                    false);
+                elements_scrollable_text_line(canvas,
+                                              x + 19,
+                                              y + 13,
+                                              41,
+                                              name,
+                                              menu_scroll_counter(model, selected),
+                                              false);
                 if(selected) canvas_set_color(canvas, ColorBlack);
             }
 
