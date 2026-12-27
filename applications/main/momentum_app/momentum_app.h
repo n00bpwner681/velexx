@@ -28,8 +28,6 @@
 #include <dolphin/helpers/dolphin_state.h>
 #include <momentum/settings.h>
 
-/* Internal VELEXX RGB LED control; not part of the external app SDK. */
-void furi_hal_light_rainbow_set(bool enabled);
 #include <desktop/views/desktop_view_slideshow.h>
 
 #include <applications.h>
