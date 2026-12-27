@@ -30,6 +30,16 @@ typedef enum {
     MenuStyleCompact,
     MenuStyleMNTM,
     MenuStyleCoverFlow,
+    MenuStyleGrid,
+    MenuStyleCarousel,
+    MenuStyleTerminal,
+    MenuStyleRetroblox,
+    MenuStyleMinimal,
+    MenuStyleMatrix,
+    MenuStyleNeon,
+    MenuStyleFrost,
+    MenuStyleOLED,
+    MenuStyleSunset,
     MenuStyleCount,
 } MenuStyle;
 
@@ -69,6 +79,7 @@ typedef struct {
     int32_t cycle_anims;
     bool unlock_anims;
     MenuStyle menu_style;
+    bool rainbow_led;
     bool lock_on_boot;
     bool bad_pins_format;
     bool allow_locked_rpc_usb;
