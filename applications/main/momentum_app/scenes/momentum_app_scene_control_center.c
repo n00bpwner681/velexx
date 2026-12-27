@@ -19,7 +19,6 @@ static void momentum_app_scene_control_center_rainbow_changed(VariableItem* item
     MomentumApp* app = variable_item_get_context(item);
     momentum_settings.rainbow_led = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, momentum_settings.rainbow_led ? "ON" : "OFF");
-    furi_hal_light_rainbow_set(momentum_settings.rainbow_led);
     app->save_settings = true;
 }
 
